@@ -1,6 +1,14 @@
-# Local AI Job-Search Automation n8n + Ollama
+# Job Search Automation with n8n and Local Ollama Inference
 
-A self-hosted, fully local pipeline that **finds remote jobs, scores them against my profile with a local LLM, and emails me only the strong matches** — every morning, automatically. No OpenAI key, no cloud AI, no data leaving my machine.
+Self-hosted n8n fetches remote job listings each morning and scores them against a candidate profile. Ollama runs Llama 3.1 8B on the same host. n8n sends the job details and the profile's skills, salary expectation, and preferred industries to Ollama over the Docker network at `http://ollama:11434`.
+
+The workflow uses three external services:
+
+- **Decodo** receives an authenticated request to fetch `https://remoteok.com/api` with fixed scraping options. The request contains no candidate profile fields.
+- **Google Sheets** stores the `Candidate Profile` tab that n8n reads. For jobs scoring above 50, n8n writes the title, company, location, job URL, fit score, matched and missing skills, reason, recommendation, and scoring timestamp to `Job Output`. It matches existing rows by job URL.
+- **Gmail** receives the configured recipient address and sends a notification for each qualifying job. The email includes the title, company, location, job link, fit score, recommendation, reason, and matched and missing skills.
+
+The Sheets results and Gmail notifications contain profile-derived information, including the skill comparisons and scoring reason.
 
 ![Stack](https://img.shields.io/badge/orchestration-n8n-EA4B71)
 ![LLM](https://img.shields.io/badge/LLM-Ollama%20(Llama%203.1)-000000)
@@ -20,8 +28,6 @@ Instead of manually searching job boards every day, this workflow:
 -  **Filters** to keep only matches with `fit_score > 50`.
 -  **Logs results to Google Sheets** (de-duplicated by job URL).
 -  **Emails me** each qualifying match with the score, reasoning, and apply link.
-
-The AI runs entirely on my own hardware — the only things that leave the laptop are the job-board fetch and the Google/Gmail sync I explicitly authorize.
 
 ---
 
